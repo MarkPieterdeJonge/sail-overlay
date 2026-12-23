@@ -1,6 +1,8 @@
 # Sail Overlay
 
 Desktop app for Windows 10 / 11 (64-bit) that puts your boat's data — speed, wind, heel, heading, autopilot, track — on top of your sailing videos.
+**Only tested with influxDB v1 and dji footage.**
+
 
 ![Sailing video with a Sail Overlay: wind dial, speed over ground, speed through water, polar ratio and roll](docs/result.jpg)
 
