@@ -21,5 +21,5 @@
 - [x] Clicked through the running app: setup, demo, CSV / GPX, a stand-in InfluxDB 2 server, a DJI clip, all export formats, restart.
 - [ ] With each GitHub Release: link the FFmpeg source (see THIRD_PARTY_LICENSES.md).
 - [ ] GitHub Actions: tests on push; build and attach the .exe to a Release on version tags.
-- [ ] README screenshots (made with demo data).
+- [x] README screenshots (made with demo data).
 - [ ] Optional: Signal K server log import.
