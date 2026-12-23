@@ -52,14 +52,14 @@ function TopBar({ onExport }: { onExport: () => void }) {
       <button title="Start a new, empty project" onClick={() => { if (!dirty || confirm('Discard unsaved changes?')) st.setProject(newProject()); }}>New</button>
       <button onClick={openProject} title="Open a saved project">Open…</button>
       <button onClick={() => saveProject(false)} title="Save the project (Ctrl+S)">Save</button>
-      <button onClick={() => saveProject(true)}>Save as…</button>
+      <button onClick={() => saveProject(true)} title="Save the project under a new name (Ctrl+Shift+S)">Save as…</button>
       <button onClick={() => st.undo()} disabled={!canUndo} title="Undo (Ctrl+Z)">↶ Undo</button>
       <button onClick={() => st.redo()} disabled={!canRedo} title="Redo (Ctrl+Y / Ctrl+Shift+Z)">↷ Redo</button>
       <span className="status" title={path ?? ''}>{path ? path.split(/[\\/]/).pop() : 'Unsaved project'}{dirty ? ' •' : ''}</span>
       <span className="spacer" />
       <span className="status">
         <span className={'dot ' + (dataStore.status === 'ok' ? 'ok' : dataStore.status === 'error' ? 'err' : dataStore.status === 'loading' ? 'loading' : '')} />
-        {dataStore.status === 'loading' ? 'Loading data…' : dataStore.status === 'error' ? 'Data error (see InfluxDB tab)' : dataStore.status === 'ok' ? 'Data loaded' : 'No data yet'}
+        {dataStore.status === 'loading' ? 'Loading data…' : dataStore.status === 'error' ? 'Data error (see Data tab)' : dataStore.status === 'ok' ? 'Data loaded' : 'No data yet'}
       </span>
       <button className="primary" disabled={!hasClip} onClick={onExport} title={hasClip ? 'Save the overlay, or the video with overlay, to a file' : 'Add a video first'}>Export…</button>
     </div>

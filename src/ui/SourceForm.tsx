@@ -28,7 +28,7 @@ export async function testSource(cfg: InfluxConfig): Promise<InfluxInfo> {
   return info;
 }
 
-export function SourceForm({ onConnected }: { onConnected?: (info: InfluxInfo) => void }) {
+export function SourceForm() {
   const cfg = useStore((s) => s.project.influx);
   const info = useStore((s) => s.influxInfo);
   const kind: SourceKind = cfg.kind ?? 'influx1';
@@ -38,7 +38,7 @@ export function SourceForm({ onConnected }: { onConnected?: (info: InfluxInfo) =
 
   const test = async () => {
     setBusy(true); setErr('');
-    try { onConnected?.(await testSource(useStore.getState().project.influx)); }
+    try { await testSource(useStore.getState().project.influx); }
     catch (e) { setErr((e as Error).message); useStore.getState().setInfluxInfo(null); }
     setBusy(false);
   };

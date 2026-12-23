@@ -123,7 +123,7 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
       <div className="modal">
         <h2>Export</h2>
         <div className="seg" style={{ marginBottom: 12 }}>
-          <button className={mode === 'overlay' ? 'on' : ''} onClick={() => switchMode('overlay')} disabled={running} title="Only the widgets on a transparent background (ProRes 4444), to place over the video in a video editor">Overlay only (transparent)</button>
+          <button className={mode === 'overlay' ? 'on' : ''} onClick={() => switchMode('overlay')} disabled={running} title="Only the widgets on a transparent background, to place over the video in a video editor">Overlay only (transparent)</button>
           <button className={mode === 'full' ? 'on' : ''} onClick={() => switchMode('full')} disabled={running} title="The original video with the widgets on top, ready to share">Video with overlay</button>
         </div>
         <div className="hint" style={{ marginTop: 0 }}>
@@ -185,7 +185,7 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
           {result?.ok && result.file && <button onClick={() => window.api.showItem(result.file!)} title="Show the exported file in Explorer">Show in folder</button>}
           {running
             ? <button onClick={() => { cancel.current = true; }} title="Stop the export">Cancel export</button>
-            : <><button onClick={onClose}>Close</button><button className="primary" onClick={go} title="Start the export with these settings">Export</button></>}
+            : <><button onClick={onClose} title="Close this window">Close</button><button className="primary" onClick={go} title="Start the export with these settings">Export</button></>}
         </div>
       </div>
     </div>

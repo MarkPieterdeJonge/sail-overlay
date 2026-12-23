@@ -96,7 +96,7 @@ export function Timeline() {
         ctx.fillText(lo.toFixed(1), 4 * dpr, bottom);
       } else {
         ctx.fillStyle = '#8f97a8';
-        ctx.fillText(dataStore.status === 'loading' ? 'Loading data…' : 'No data in this range — check the sync offset or the InfluxDB connection.', 10 * dpr, 20 * dpr);
+        ctx.fillText(dataStore.status === 'loading' ? 'Loading data…' : 'No data in this range — check the sync offset or the data source connection.', 10 * dpr, 20 * dpr);
       }
 
       // playhead + match marker

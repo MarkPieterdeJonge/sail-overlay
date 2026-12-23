@@ -13,13 +13,12 @@
 
 ## To decide
 - [ ] App icon (`build/icon.ico`, 256x256).
-- [ ] GitHub account / repository (suggested: `sail-overlay`).
 
 ## Next
-- [ ] Install Git, `git init`, first commit.
+- [x] Git repository with first commit on GitHub (private for now).
 - [ ] Test InfluxDB 2.x against a real server (a Docker InfluxDB 2 with signalk-to-influxdb2 data).
 - [ ] Test GoPro auto-sync with real HERO9+ and HERO5–8 clips; check other DJI models.
-- [ ] Run the app once from this folder (`npm run dev`) and click through setup with each source.
+- [x] Clicked through the running app: setup, demo, CSV / GPX, a stand-in InfluxDB 2 server, a DJI clip, all export formats, restart.
 - [ ] With each GitHub Release: link the FFmpeg source (see THIRD_PARTY_LICENSES.md).
 - [ ] GitHub Actions: tests on push; build and attach the .exe to a Release on version tags.
 - [ ] README screenshots (made with demo data).

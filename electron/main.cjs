@@ -213,6 +213,7 @@ async function fetchTimeout(url, opts = {}, ms = 10000) {
     return await fetch(url, { ...opts, signal: ctrl.signal });
   } catch (e) {
     if (ctrl.signal.aborted) throw new Error(`No answer from ${new URL(url).host} within ${ms / 1000} s. Is the server on and this PC on the same network?`);
+    if (e?.message === 'fetch failed') throw new Error(`Can't reach ${new URL(url).host}${e.cause?.code ? ` (${e.cause.code})` : ''}. Check the address and that the server is on.`);
     throw e;
   } finally {
     clearTimeout(timer);

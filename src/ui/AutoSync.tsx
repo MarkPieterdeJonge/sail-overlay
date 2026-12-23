@@ -113,13 +113,13 @@ export function AutoSync({ clip, sync }: { clip: Clip; sync: DaySync }) {
   return (
     <>
       <h3 style={{ marginTop: 12 }}>Auto-sync</h3>
-      <div className="hint" style={{ marginTop: 0 }}>Matches the camera's own motion (DJI Action 2) with the boat's logged roll and pitch, whichever way the camera is mounted.</div>
+      <div className="hint" style={{ marginTop: 0 }}>Matches the camera's own motion (DJI Action, GoPro HERO9 or later) with the boat's logged roll and pitch, whichever way the camera is mounted.</div>
       <div className="form" style={{ marginTop: 6 }}>
         <label>Search</label>
         <Select<Range> value={range} onChange={setRange} options={[['60', '±1 min around the current offset'], ['900', '±15 min'], ['3600', '±1 hour']]} />
       </div>
       <div style={{ display: 'flex', gap: 6, marginTop: 6 }}>
-        <button className="primary" style={{ flex: 1 }} disabled={busy} onClick={() => run(false)}>This clip</button>
+        <button className="primary" style={{ flex: 1 }} disabled={busy} onClick={() => run(false)} title="Finds the time offset from this clip's camera motion">This clip</button>
         <button style={{ flex: 1 }} disabled={busy || nDay < 2} onClick={() => run(true)} title="Sets the day offset from all clips and fine-tunes each clip">All {nDay} clips of the day</button>
       </div>
       {status && <div className="hint">{status}</div>}

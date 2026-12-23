@@ -54,7 +54,7 @@ function Clips() {
       <h3><span className="grow">Videos</span><button className="small" onClick={add} disabled={!!busy} title="Add video clips (MP4 / MOV)">+ Add videos</button></h3>
       {busy && <div className="hint">{busy}</div>}
       {err && <div className="err">{err}</div>}
-      {!clips.length && !busy && <div className="hint">Add DJI clips. Clips from the same day share one time sync.</div>}
+      {!clips.length && !busy && <div className="hint">Add your video clips. Clips from the same day share one time sync.</div>}
       {[...groups].map(([day, cs]) => (
         <div className="day" key={day}>
           <div className="dayhead">{day} · offset {fmtOffset((days[day] ?? defaultDaySync()).offset)}</div>

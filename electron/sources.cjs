@@ -74,7 +74,7 @@ function influx2(helpers) {
       const h = await fetchTimeout(new URL('/health', cfg.url), {}, 5000);
       const version = (await h.json().catch(() => ({}))).version || null;
       const b = await fetchTimeout(new URL(`/api/v2/buckets?limit=100&org=${encodeURIComponent(cfg.org || '')}`, cfg.url), { headers: await headers(cfg) }, 10000);
-      if (!b.ok) throw new Error(`InfluxDB HTTP ${b.status}: ${(await b.text()).slice(0, 300)} (check the organization and the token)`);
+      if (!b.ok) throw new Error(`InfluxDB HTTP ${b.status}: ${(await b.json().catch(() => ({}))).message || b.statusText} (check the organization and the token)`);
       const databases = ((await b.json()).buckets || []).map((x) => x.name).filter((n) => !n.startsWith('_'));
       let measurements = [], contexts = [], selfContext = null;
       if (cfg.db && databases.includes(cfg.db)) {
