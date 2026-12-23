@@ -13,6 +13,22 @@ Desktop app for Windows 10 / 11 (64-bit) that puts your boat's data — speed, w
 
 Nothing is sent anywhere except to the data source you choose. Passwords and tokens are stored encrypted for your Windows user, never in project files.
 
+## Download and use (Windows)
+
+**[Download the .exe from the Releases page](https://github.com/MarkPieterdeJonge/sail-overlay/releases)**: under *Assets*, choose `SailOverlay-<version>-portable.exe`.
+
+There is nothing to install, and you don't need the source code, Node.js or FFmpeg.
+
+1. **Double-click the .exe.** It unpacks itself each time, so the window can take a few seconds to appear.
+2. **If Windows shows "Windows protected your PC"**, choose **More info**, then **Run anyway**. This appears because the app isn't code-signed.
+3. **Choose where your boat data is** and click **Start**. No data at hand? Choose **Demo data**.
+4. **Click + Add videos** and pick your clips.
+5. **Sync the time** in the left panel, so the data matches the video.
+6. **Arrange the widgets:** drag them in the video, and change them in the right panel.
+7. **Click Export…** and choose a transparent overlay for your video editor, or the finished video with the overlay in it.
+
+More detail on each step is under [Getting started](#getting-started). To update, download the newer .exe and use that instead; your settings are kept. To remove the app, delete the .exe.
+
 ## Screenshots
 
 The editor: clips and time sync on the left, widgets on the right, the logged data below the video.
@@ -25,7 +41,9 @@ The editor: clips and time sync on the left, widgets on the right, the logged da
 
 *These three were made with the built-in demo data on a drawn scene; the picture at the top is a real sailing video.*
 
-## Run from source
+## Build from source (for developers)
+
+You only need this to change the app. To use it, [download the .exe](#download-and-use-windows).
 
 ```powershell
 npm install
