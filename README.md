@@ -2,7 +2,7 @@
 
 Desktop app for Windows 10 / 11 (64-bit) that puts your boat's data — speed, wind, heel, heading, autopilot, track — on top of your sailing videos.
 
-![A video frame exported by Sail Overlay, with wind, speed, heel and rudder data](docs/result.jpg)
+![Sailing video with a Sail Overlay: wind dial, speed over ground, speed through water, polar ratio and roll](docs/result.jpg)
 
 - **Data sources:** Signal K data in **InfluxDB 1.x** (`signalk-to-influxdb`) or **InfluxDB 2.x** (`signalk-to-influxdb2`), **CSV / GPX files**, or built-in **demo data** to try the app.
 - **Outputs:** a transparent overlay (ProRes 4444 `.mov`, WebM, or PNG frames) to put above the clip in your video editor, or the **full video** with the overlay burned in (H.264 / H.265, on the CPU or an AMD, NVIDIA or Intel GPU).
@@ -21,7 +21,7 @@ The editor: clips and time sync on the left, widgets on the right, the logged da
 |---|---|
 | ![Setup screen](docs/setup.png) | ![Export dialog](docs/export.png) |
 
-*Made with the built-in demo data on a drawn scene, not real footage.*
+*These three were made with the built-in demo data on a drawn scene; the picture at the top is a real sailing video.*
 
 ## Run from source
 
