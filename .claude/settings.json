@@ -1,0 +1,6 @@
+﻿{
+  "permissions": {
+    "allow": ["Bash(npm test)", "PowerShell(npm test)", "PowerShell(npx tsc --noEmit)"],
+    "deny": ["Read(./node_modules/**)", "Read(./dist/**)", "Read(./release/**)", "Read(./**/*.mp4)", "Read(./**/*.MP4)", "Read(./**/*.mov)"]
+  }
+}
