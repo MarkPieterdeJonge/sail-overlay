@@ -586,6 +586,7 @@ ipcMain.handle('dialog:saveFile', async (_e, opts) => {
 });
 
 ipcMain.handle('project:save', wrap(async (file, json) => { await fsp.writeFile(file, json, 'utf8'); return file; }));
+ipcMain.handle('text:save', wrap(async (file, text) => { await fsp.writeFile(file, text, 'utf8'); return file; }));
 ipcMain.handle('project:open', wrap(async () => {
   const r = await dialog.showOpenDialog(win, { title: 'Open project', properties: ['openFile'], filters: [{ name: 'Sail Overlay project', extensions: ['sailoverlay.json', 'json'] }] });
   if (r.canceled) return null;

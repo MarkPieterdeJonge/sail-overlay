@@ -55,6 +55,7 @@ declare global {
       openDataFiles(): Promise<string[]>;
       saveFileDialog(opts: { title?: string; defaultPath?: string; filters?: { name: string; extensions: string[] }[] }): Promise<string | null>;
       saveProject(file: string, json: string): Promise<string>;
+      saveText(file: string, text: string): Promise<string>;
       openProject(): Promise<{ path: string; json: string } | null>;
       showItem(p: string): Promise<void>;
       fileExists(p: string): Promise<boolean>;

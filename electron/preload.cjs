@@ -30,6 +30,7 @@ contextBridge.exposeInMainWorld('api', {
   openDataFiles: () => ipcRenderer.invoke('dialog:openDataFiles'),
   saveFileDialog: (opts) => ipcRenderer.invoke('dialog:saveFile', opts),
   saveProject: (file, json) => unwrap(ipcRenderer.invoke('project:save', file, json)),
+  saveText: (file, text) => unwrap(ipcRenderer.invoke('text:save', file, text)),
   openProject: () => unwrap(ipcRenderer.invoke('project:open')),
   showItem: (p) => ipcRenderer.invoke('shell:showItem', p),
   fileExists: (p) => ipcRenderer.invoke('file:exists', p),

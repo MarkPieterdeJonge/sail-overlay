@@ -1,5 +1,6 @@
 // Renders the overlay frame by frame at the video's own resolution and frame rate and streams it to ffmpeg.
 import type { ExportOptions, OverlayFormat, VideoCodec } from './api';
+import { buildCsv, type CsvClip } from './core/csv.ts';
 import { packRegions, renderOverlay, widgetRegions } from './core/render.ts';
 import { dataTime } from './core/time.ts';
 import type { Clip, DaySync, Project } from './core/types.ts';
@@ -87,9 +88,30 @@ export async function runExport(project: Project, job: ExportJob, onProgress: (p
   return { ok: r.ok, cancelled: false, log: r.log };
 }
 
+/** Writes the boat data of the clips to one CSV file, with the time in the video on every row. All channels are included. */
+export async function exportData(project: Project, clips: { clip: Clip; sync: DaySync; start: number; end: number }[], step: number, output: string,
+  onClip: (c: Clip) => void, cancelled: () => boolean) {
+  const parts: CsvClip[] = [];
+  const channels = project.channels.filter((c) => c.path); // a newly added channel can still be empty
+  for (const { clip, sync, start, end } of clips) {
+    if (cancelled()) return null;
+    onClip(clip);
+    const data = new DataStore();
+    await data.ensure(project.influx, channels, dataTime(clip, sync, start), dataTime(clip, sync, end));
+    if (data.status === 'error') throw new Error('Could not load the boat data:\n' + data.error);
+    parts.push({ file: clip.path, fps: clip.fpsNum / clip.fpsDen, start, end, time0: dataTime(clip, sync, 0), series: (c) => data.series(c), text: (c) => data.text(c) });
+  }
+  if (cancelled()) return null;
+  const r = buildCsv(parts, channels, step);
+  if (!r) throw new Error('There is no boat data at the time of this video. Check the time sync and the Data tab.');
+  await window.api.saveText(output, r.csv);
+  return r;
+}
+
 /** PNG frames go into a folder (this path), named frame_000000.png, frame_000001.png, … */
-export function defaultOutput(clip: Clip, mode: 'overlay' | 'full', format: OverlayFormat = 'webm') {
+export function defaultOutput(clip: Clip, mode: 'overlay' | 'full' | 'data', format: OverlayFormat = 'webm') {
   const base = clip.path.replace(/\.[^.\\/]+$/, '');
+  if (mode === 'data') return `${base}_data.csv`;
   if (mode === 'full') return `${base}_overlay_render.mp4`;
   return format === 'webm' ? `${base}_overlay.webm` : format === 'png' ? `${base}_overlay_png` : `${base}_overlay.mov`;
 }

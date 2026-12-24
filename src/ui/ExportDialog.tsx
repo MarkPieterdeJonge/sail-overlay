@@ -3,11 +3,11 @@ import type { OverlayFormat, VideoCodec } from '../api';
 import { useShallow } from 'zustand/react/shallow';
 import { dayKey, fmtDuration } from '../core/time.ts';
 import type { Clip } from '../core/types.ts';
-import { defaultOutput, runExport, type Progress } from '../export.ts';
+import { defaultOutput, exportData, runExport, type Progress } from '../export.ts';
 import { currentClip, daySyncFor, useStore } from '../store.ts';
 import { Check, Num, Select } from './fields.tsx';
 
-type Mode = 'overlay' | 'full';
+type Mode = 'overlay' | 'full' | 'data';
 type Codec = VideoCodec;
 
 const CODEC_LABELS: Record<Codec, string> = {
@@ -53,6 +53,7 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
   const [proresQ, setProresQ] = useState(9);
   const [webmQ, setWebmQ] = useState(24);
   const [format, setFormat] = useState<OverlayFormat>(savedFormat);
+  const [step, setStep] = useState(1); // s between CSV rows
   const [halfRate, setHalfRate] = useState(false);
   const [output, setOutput] = useState(defaultOutput(clip, 'overlay', format));
   const [running, setRunning] = useState(false);
@@ -61,9 +62,22 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
   const [result, setResult] = useState<{ ok: boolean; text: string; log?: string; file?: string } | null>(null);
   const cancel = useRef(false);
 
+  // The data of all clips of a day goes into one file, named after the day.
+  const defaultFor = (m: Mode, all: boolean) => {
+    const o = defaultOutput(clip, m, format);
+    return m === 'data' && all ? dirOf(o) + sep(o) + `${dayKey(clip)}_data.csv` : o;
+  };
   const switchMode = (m: Mode) => {
+    if (m === mode) return;
     setMode(m);
-    setOutput((o) => (o === defaultOutput(clip, mode, format) ? defaultOutput(clip, m, format) : o));
+    setResult(null);
+    // Keep a name the user chose, except between a video and a data file: that would get the wrong file type.
+    const toOrFromData = m === 'data' || mode === 'data';
+    setOutput((o) => (toOrFromData || o === defaultFor(mode, allDay) ? defaultFor(m, allDay) : o));
+  };
+  const switchAllDay = (all: boolean) => {
+    setAllDay(all);
+    setOutput((o) => (o === defaultFor(mode, allDay) ? defaultFor(mode, all) : o));
   };
   const switchFormat = (f: OverlayFormat) => {
     setFormat(f);
@@ -73,7 +87,8 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
   const png = mode === 'overlay' && format === 'png';
 
   const browse = async () => {
-    const filter = mode === 'full' ? { name: 'MP4 video', extensions: ['mp4'] }
+    const filter = mode === 'data' ? { name: 'CSV data', extensions: ['csv'] }
+      : mode === 'full' ? { name: 'MP4 video', extensions: ['mp4'] }
       : format === 'webm' ? { name: 'WebM VP9 (.webm)', extensions: ['webm'] }
       : format === 'prores' ? { name: 'ProRes 4444 (.mov)', extensions: ['mov'] } : null;
     const f = await window.api.saveFileDialog({ title: png ? 'Folder for the PNG frames' : 'Export to', defaultPath: output, filters: filter ? [filter] : [] });
@@ -87,15 +102,22 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
     const project = st.project;
     const clips: Clip[] = allDay ? dayClips : [clip];
     const outDir = dirOf(output);
-    const outFor = (c: Clip) => (allDay ? outDir + sep(output) + baseName(defaultOutput(c, mode, format)) : output);
+    const outFor = (c: Clip) => (allDay && mode !== 'data' ? outDir + sep(output) + baseName(defaultOutput(c, mode, format)) : output);
     // Don't silently replace earlier exports.
     const existing: string[] = [];
-    for (const c of clips) if (await window.api.fileExists(outFor(c))) existing.push(baseName(outFor(c)));
+    for (const c of mode === 'data' ? [clip] : clips) if (await window.api.fileExists(outFor(c))) existing.push(baseName(outFor(c)));
     if (existing.length && !confirm(`${existing.length === 1 ? 'This file already exists' : `${existing.length} files already exist`}:\n\n${existing.slice(0, 8).join('\n')}${existing.length > 8 ? '\n…' : ''}\n\nReplace ${existing.length === 1 ? 'it' : 'them'}?`)) {
       setRunning(false);
       return;
     }
     try {
+      if (mode === 'data') {
+        setProgress(null);
+        const parts = clips.map((c) => ({ clip: c, sync: daySyncFor(st, c), start: allDay ? 0 : start, end: allDay ? c.duration : end }));
+        const r = await exportData(project, parts, step, output, (c) => setCurrent(c.name), () => cancel.current);
+        setResult(r ? { ok: true, text: `Saved ${output} (${r.rows} rows, ${r.columns} data columns)`, file: output } : { ok: false, text: 'Cancelled.' });
+        return;
+      }
       for (const c of clips) {
         const out = outFor(c);
         setCurrent(clips.length > 1 ? `${c.name} (${clips.indexOf(c) + 1}/${clips.length})` : c.name);
@@ -125,9 +147,12 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
         <div className="seg" style={{ marginBottom: 12 }}>
           <button className={mode === 'overlay' ? 'on' : ''} onClick={() => switchMode('overlay')} disabled={running} title="Only the widgets on a transparent background, to place over the video in a video editor">Overlay only (transparent)</button>
           <button className={mode === 'full' ? 'on' : ''} onClick={() => switchMode('full')} disabled={running} title="The original video with the widgets on top, ready to share">Video with overlay</button>
+          <button className={mode === 'data' ? 'on' : ''} onClick={() => switchMode('data')} disabled={running} title="The boat data as a table with the time in the video on every row, to find moments while editing">Data (CSV)</button>
         </div>
         <div className="hint" style={{ marginTop: 0 }}>
-          {mode === 'overlay'
+          {mode === 'data'
+            ? 'A table with the boat data at each moment of the original clip: file, time in the video, frame, UTC time and every channel that has data. Use it to find highlights: in a spreadsheet, or with an AI assistant that controls your video editor.'
+            : mode === 'overlay'
             ? png
               ? 'Transparent PNG frames (frame_000000.png, …) at the clip\'s resolution. Import the folder as an image sequence at the clip\'s frame rate, on the track above the clip, both starting at frame 0.'
               : 'Transparent video at the clip\'s resolution and frame rate. Put it on the track above the clip in your editor, both starting at frame 0.'
@@ -135,12 +160,16 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
         </div>
         <div className="form">
           <label>Clips</label>
-          <Check value={allDay} onChange={setAllDay} label={`all ${dayClips.length} clip(s) of ${dayKey(clip)}`} />
+          <Check value={allDay} onChange={switchAllDay} label={`all ${dayClips.length} clip(s) of ${dayKey(clip)}`} />
           {!allDay && (<>
             <label>Range (s)</label>
             <div className="row"><Num value={start} step={1} min={0} onChange={(v) => setStart(Math.max(0, Math.min(v, end)))} /><Num value={end} step={1} onChange={(v) => setEnd(Math.min(clip.duration, Math.max(v, start)))} /></div>
             <label />
-            <span className="hint" style={{ margin: 0 }}>{fmtDuration(end - start)} · {frames} frames · {clip.width}×{clip.height}</span>
+            <span className="hint" style={{ margin: 0 }}>{fmtDuration(end - start)}{mode !== 'data' && ` · ${frames} frames · ${clip.width}×${clip.height}`}</span>
+          </>)}
+          {mode === 'data' && (<>
+            <label>One row per</label>
+            <Select value={String(step)} onChange={(v) => setStep(Number(v))} options={[['1', 'second (best for finding highlights)'], ['0.5', 'half second'], ['0.1', '0.1 second (big file)']]} />
           </>)}
           {mode === 'full' && (<>
             <label>Encoder</label>
@@ -163,9 +192,11 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
             <label>Quality</label>
             <div className="row"><Num value={webmQ} min={4} max={50} onChange={setWebmQ} /><span className="hint" style={{ margin: 0 }}>lower = better, bigger file</span></div>
           </>)}
-          <label>Overlay rate</label>
-          <Check value={halfRate} onChange={setHalfRate} label={`half (${Math.round(clip.fpsNum / clip.fpsDen / 2)} fps, each frame twice): about twice as fast`} />
-          <label>{allDay ? 'Folder of' : png ? 'Frames folder' : 'Save to'}</label>
+          {mode !== 'data' && (<>
+            <label>Overlay rate</label>
+            <Check value={halfRate} onChange={setHalfRate} label={`half (${Math.round(clip.fpsNum / clip.fpsDen / 2)} fps, each frame twice): about twice as fast`} />
+          </>)}
+          <label>{allDay && mode !== 'data' ? 'Folder of' : png ? 'Frames folder' : 'Save to'}</label>
           <div className="row"><input type="text" value={output} onChange={(e) => setOutput(e.target.value)} /><button onClick={browse} title="Choose where to save the file" style={{ flex: '0 0 auto' }}>Browse…</button></div>
         </div>
 

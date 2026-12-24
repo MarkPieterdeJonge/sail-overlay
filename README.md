@@ -7,7 +7,7 @@ Desktop app for Windows 10 / 11 (64-bit) that puts your boat's data — speed, w
 ![Sailing video with a Sail Overlay: wind dial, speed over ground, speed through water, polar ratio and roll](docs/result.jpg)
 
 - **Data sources:** Signal K data in **InfluxDB 1.x** (`signalk-to-influxdb`) or **InfluxDB 2.x** (`signalk-to-influxdb2`), **CSV / GPX files**, or built-in **demo data** to try the app.
-- **Outputs:** a transparent overlay (ProRes 4444 `.mov`, WebM, or PNG frames) to put above the clip in your video editor, or the **full video** with the overlay burned in (H.264 / H.265, on the CPU or an AMD, NVIDIA or Intel GPU).
+- **Outputs:** a transparent overlay (ProRes 4444 `.mov`, WebM, or PNG frames) to put above the clip in your video editor, or the **full video** with the overlay burned in (H.264 / H.265, on the CPU or an AMD, NVIDIA or Intel GPU). Or the **boat data as a CSV** with the time in the video, to find highlights.
 - **Sync:** one clock offset per recording day. **Auto-sync** finds it from the camera's own motion (DJI Action, GoPro HERO9+), whichever way the camera is mounted.
 - **Widgets:** value + sparkline, center bar (rudder), graph, compass tape, wind, track map, autopilot status, clock, text, background band. Drag them in the video and edit them on the right.
 
@@ -73,6 +73,24 @@ FFmpeg comes bundled through `ffmpeg-static` / `ffprobe-static`.
 | CSV | A `time` column (ISO 8601 in UTC, or epoch seconds / milliseconds) and one column per Signal K path, in Signal K units (m/s, radians). Use `path:field` for other fields, e.g. `navigation.position:lat`. Comma, semicolon or tab separated. |
 | GPX | Track points give position; speed and course over ground are computed. |
 | Demo | A made-up boat tacking upwind, on any date. |
+
+### Boat data as CSV, for finding highlights
+
+**Export… → Data (CSV)** writes a table with one row per second (or 0.5 / 0.1 s) of the clip, or of all clips of the day in one file. Sync the time first: the export uses the same sync as the overlay.
+
+| Column | Meaning |
+|---|---|
+| `file` | Full path of the original video |
+| `video_time_s` | Seconds from the start of that original video |
+| `frame` | The same moment as a frame number, counted from 0 |
+| `utc` | Time of the boat data |
+| `SOG (kn)`, `Roll (deg)`, … | Every channel that has data, with its unit. Not smoothed; empty = no data at that moment |
+
+If your video editor has an MCP server, an AI assistant such as Claude can read this file, pick the moments and place them on the timeline. An example of what to ask:
+
+> Read `2024-06-15_data.csv`. Find the 8 best moments: highest speed (SOG), most heel (Roll), strongest wind (TWS) and tacks (TWA changes sign). Show me the list first, with the file, start, end and reason. Then put them on the timeline of my video editor in order of time, each from 3 s before to 5 s after the moment.
+
+The times belong to the original video. If you also want the overlay in the highlights, export it for the whole clip, so that both start at frame 0.
 
 ### Cameras for auto-sync
 
