@@ -88,24 +88,32 @@ export async function runExport(project: Project, job: ExportJob, onProgress: (p
   return { ok: r.ok, cancelled: false, log: r.log };
 }
 
-/** Writes the boat data of the clips to one CSV file, with the time in the video on every row. All channels are included. */
+/**
+ * Writes the boat data of the clips to one CSV file, with the time in the video on every row. All channels are included,
+ * also ones the overlay doesn't use; a channel that can't be loaded is left empty and named in `skipped`.
+ */
 export async function exportData(project: Project, clips: { clip: Clip; sync: DaySync; start: number; end: number }[], step: number, output: string,
   onClip: (c: Clip) => void, cancelled: () => boolean) {
   const parts: CsvClip[] = [];
+  const skipped = new Map<string, string>(); // channel label -> reason
   const channels = project.channels.filter((c) => c.path); // a newly added channel can still be empty
   for (const { clip, sync, start, end } of clips) {
     if (cancelled()) return null;
     onClip(clip);
     const data = new DataStore();
     await data.ensure(project.influx, channels, dataTime(clip, sync, start), dataTime(clip, sync, end));
-    if (data.status === 'error') throw new Error('Could not load the boat data:\n' + data.error);
+    const failed = channels.filter((c) => data.failed.has(`${c.path}|${c.field}`));
+    // Nothing loads: the server is off or the settings are wrong, not a missing channel.
+    if (failed.length && failed.length === channels.length) throw new Error('Could not load the boat data:\n' + data.error);
+    for (const c of failed) skipped.set(c.label || c.path, data.failed.get(`${c.path}|${c.field}`)!);
     parts.push({ file: clip.path, fps: clip.fpsNum / clip.fpsDen, start, end, time0: dataTime(clip, sync, 0), series: (c) => data.series(c), text: (c) => data.text(c) });
   }
   if (cancelled()) return null;
   const r = buildCsv(parts, channels, step);
-  if (!r) throw new Error('There is no boat data at the time of this video. Check the time sync and the Data tab.');
+  const list = [...skipped].map(([label, reason]) => `${label}: ${reason}`);
+  if (!r) throw new Error(['There is no boat data at the time of this video. Check the time sync and the Data tab.', ...list].join('\n'));
   await window.api.saveText(output, r.csv);
-  return r;
+  return { ...r, skipped: list };
 }
 
 /** PNG frames go into a folder (this path), named frame_000000.png, frame_000001.png, … */

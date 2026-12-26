@@ -15,7 +15,7 @@
 - [ ] App icon (`build/icon.ico`, 256x256).
 
 ## Next
-- [x] Git repository with first commit on GitHub (public); releases v0.1.0 and v0.2.0 published with the .exe.
+- [x] Git repository with first commit on GitHub (public); releases v0.1.0, v0.2.0 and v0.2.1 published with the .exe.
 - [ ] Test InfluxDB 2.x against a real server (a Docker InfluxDB 2 with signalk-to-influxdb2 data).
 - [ ] Test GoPro auto-sync with real HERO9+ and HERO5–8 clips; check other DJI models.
 - [x] Clicked through the running app: setup, demo, CSV / GPX, a stand-in InfluxDB 2 server, a DJI clip, all export formats, restart.

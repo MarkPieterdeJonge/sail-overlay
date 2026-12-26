@@ -1,7 +1,7 @@
 {
   "name": "sail-overlay",
   "productName": "Sail Overlay",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Overlay Signal K boat data (InfluxDB 1.x / 2.x, CSV, GPX) on sailing videos",
   "license": "GPL-3.0-only",
   "main": "electron/main.cjs",

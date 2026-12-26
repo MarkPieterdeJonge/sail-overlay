@@ -115,7 +115,8 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
         setProgress(null);
         const parts = clips.map((c) => ({ clip: c, sync: daySyncFor(st, c), start: allDay ? 0 : start, end: allDay ? c.duration : end }));
         const r = await exportData(project, parts, step, output, (c) => setCurrent(c.name), () => cancel.current);
-        setResult(r ? { ok: true, text: `Saved ${output} (${r.rows} rows, ${r.columns} data columns)`, file: output } : { ok: false, text: 'Cancelled.' });
+        const missing = r?.skipped.length ? `These channels could not be loaded for every clip, so their data is missing or incomplete:\n${r.skipped.join('\n')}` : undefined;
+        setResult(r ? { ok: true, text: `Saved ${output} (${r.rows} rows, ${r.columns} data columns)`, log: missing, file: output } : { ok: false, text: 'Cancelled.' });
         return;
       }
       for (const c of clips) {

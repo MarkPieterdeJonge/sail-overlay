@@ -19,6 +19,8 @@ export class DataStore {
   version = 0;
   status: 'idle' | 'loading' | 'ok' | 'error' = 'idle';
   error = '';
+  /** Channels (path|field) the last ensure() could not load, with the reason. */
+  failed = new Map<string, string>();
   private listeners = new Set<() => void>();
 
   subscribe(fn: () => void) { this.listeners.add(fn); return () => { this.listeners.delete(fn); }; }
@@ -53,6 +55,7 @@ export class DataStore {
     this.status = 'loading';
     this.emit();
     const errors: string[] = [];
+    const failed = new Map<string, string>();
     const queue = [...missing];
     const worker = async () => {
       for (let item = queue.shift(); item; item = queue.shift()) {
@@ -74,10 +77,11 @@ export class DataStore {
           f = { p, seq };
           this.inflight.set(flightKey, f);
         }
-        try { await f.p; } catch (e) { errors.push(`${c.path}: ${(e as Error).message}`); }
+        try { await f.p; } catch (e) { errors.push(`${c.path}: ${(e as Error).message}`); failed.set(key, (e as Error).message); }
       }
     };
     await Promise.all([worker(), worker(), worker(), worker()]);
+    this.failed = failed;
     this.status = errors.length ? 'error' : 'ok';
     this.error = errors.slice(0, 3).join('\n');
     this.emit();
